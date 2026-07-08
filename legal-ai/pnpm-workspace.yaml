@@ -1,0 +1,8 @@
+packages:
+  - "frontend"
+  - "services/*"
+  - "shared"
+
+include:
+  - "spark"
+  - "airflow"

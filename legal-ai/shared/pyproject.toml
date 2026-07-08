@@ -1,0 +1,22 @@
+[project]
+name = "legal-ai-shared"
+version = "0.1.0"
+description = "Shared utilities and libraries for LegalAI services"
+requires-python = ">=3.11"
+dependencies = [
+    "pydantic>=2.6.0",
+    "httpx>=0.26.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=7.0.0",
+    "pytest-cov>=4.0.0",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["app"]

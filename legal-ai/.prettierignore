@@ -1,0 +1,12 @@
+*.log
+*.md
+*.yaml
+*.yml
+*.toml
+*.json
+node_modules
+dist
+build
+.next
+.docker
+.ipynb

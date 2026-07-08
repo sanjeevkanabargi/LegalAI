@@ -1,0 +1,79 @@
+global:
+  image:
+    registry: ""
+    repository: legal-ai
+    tag: latest
+  postgresql:
+    auth:
+      username: legalai
+      password: legalai
+      database: legalai
+
+postgresql:
+  enabled: true
+  primary:
+    persistence:
+      enabled: true
+      size: 10Gi
+
+redis:
+  enabled: true
+  architecture: standalone
+
+qdrant:
+  enabled: true
+
+api-gateway:
+  replicaCount: 2
+  image:
+    repository: legal-ai/api-gateway
+  service:
+    type: ClusterIP
+    port: 8000
+  resources:
+    limits:
+      cpu: 500m
+      memory: 512Mi
+    requests:
+      cpu: 200m
+      memory: 256Mi
+
+auth-service:
+  replicaCount: 2
+  image:
+    repository: legal-ai/auth-service
+  service:
+    type: ClusterIP
+    port: 8001
+
+ai-orchestrator:
+  replicaCount: 2
+  image:
+    repository: legal-ai/ai-orchestrator
+  service:
+    type: ClusterIP
+    port: 8002
+
+search-service:
+  replicaCount: 2
+  image:
+    repository: legal-ai/search-service
+  service:
+    type: ClusterIP
+    port: 8003
+
+embedding-service:
+  replicaCount: 2
+  image:
+    repository: legal-ai/embedding-service
+  service:
+    type: ClusterIP
+    port: 8004
+
+frontend:
+  replicaCount: 2
+  image:
+    repository: legal-ai/frontend
+  service:
+    type: LoadBalancer
+    port: 3000

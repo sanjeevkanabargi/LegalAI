@@ -1,0 +1,17 @@
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+scrape_configs:
+  - job_name: "legal-ai-services"
+    static_configs:
+      - targets:
+          - "api-gateway:8000"
+          - "auth-service:8001"
+          - "ai-orchestrator:8002"
+          - "search-service:8003"
+          - "embedding-service:8004"
+
+  - job_name: "prometheus"
+    static_configs:
+      - targets: ["localhost:9090"]

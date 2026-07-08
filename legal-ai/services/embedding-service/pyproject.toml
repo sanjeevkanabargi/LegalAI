@@ -1,0 +1,15 @@
+[project]
+name = "embedding-service"
+version = "0.1.0"
+description = "Embedding service for LegalAI"
+requires-python = ">=3.11"
+dependencies = [
+    "fastapi>=0.110.0",
+    "uvicorn[standard]>=0.29.0",
+    "qdrant-client>=1.8.0",
+    "sentence-transformers>=2.6.0",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
