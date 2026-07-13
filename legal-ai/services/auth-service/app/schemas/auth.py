@@ -1,7 +1,7 @@
 """Authentication request/response schemas."""
 
 from datetime import datetime
-from typing import Any, Optional
+from typing import Any
 
 from pydantic import BaseModel, EmailStr, Field
 
@@ -81,8 +81,8 @@ class AuditLogResponse(BaseModel):
 
     id: str
     action: str
-    resource: Optional[str] = None
-    ip_address: Optional[str] = None
+    resource: str | None = None
+    ip_address: str | None = None
     created_at: datetime
 
     class Config:

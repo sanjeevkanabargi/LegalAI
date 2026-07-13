@@ -1,6 +1,5 @@
 """Prompt builder for AI orchestration."""
 
-from typing import Any, Optional
 
 from app.core.prompt_templates import get_template
 

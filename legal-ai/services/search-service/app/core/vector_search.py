@@ -1,6 +1,6 @@
 """Vector similarity search using Qdrant."""
 
-from typing import Any, Optional
+from typing import Any
 
 from qdrant_client import QdrantClient
 

@@ -2,13 +2,10 @@
 
 from typing import Any
 
-from fastapi import Request, Response, status
-from fastapi.responses import JSONResponse
+from fastapi import Request, Response
 from slowapi import Limiter
 from slowapi.util import get_remote_address
 from starlette.middleware.base import BaseHTTPMiddleware
-
-from app.config import settings
 
 # Create rate limiter instance
 limiter = Limiter(key_func=get_remote_address)

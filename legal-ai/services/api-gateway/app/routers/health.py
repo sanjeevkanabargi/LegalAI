@@ -4,7 +4,6 @@ import time
 from typing import Any
 
 from fastapi import APIRouter, status
-from loguru import logger
 
 router = APIRouter()
 

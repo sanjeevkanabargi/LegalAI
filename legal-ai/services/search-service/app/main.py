@@ -1,17 +1,27 @@
 """Search service main module."""
 
 from contextlib import asynccontextmanager
-from typing import Any, Optional
+from typing import Any
 
 from fastapi import FastAPI
 from loguru import logger
+from pydantic import BaseModel
 from qdrant_client import QdrantClient
 
 from app.config import settings
+from app.core.caching import cache_results, generate_cache_key, get_cached_results
 from app.core.hybrid_search import hybrid_search
 from app.core.metadata_search import metadata_search
-from app.core.ranking import rank_results, paginate
-from app.core.caching import get_cached_results, cache_results, generate_cache_key
+from app.core.ranking import paginate, rank_results
+
+
+class SearchRequest(BaseModel):
+    query: str
+    vector: list[float] | None = None
+    limit: int = 10
+    page: int = 1
+    ranking_strategy: str = "combined_score"
+    filters: dict[str, Any] | None = None
 
 
 @asynccontextmanager
@@ -43,15 +53,15 @@ async def health_check() -> dict[str, str]:
 
 
 @app.post("/search")
-async def search(
-    query: str,
-    vector: list[float] = None,
-    limit: int = 10,
-    page: int = 1,
-    ranking_strategy: str = "combined_score",
-    filters: dict[str, Any] = None,
-) -> dict[str, Any]:
+async def search(request: SearchRequest) -> dict[str, Any]:
     """Hybrid search endpoint."""
+    query = request.query
+    vector = request.vector
+    limit = request.limit
+    page = request.page
+    ranking_strategy = request.ranking_strategy
+    filters = request.filters
+
     # Check cache
     cache_key = generate_cache_key(query, filters, limit)
     cached = await get_cached_results(cache_key)

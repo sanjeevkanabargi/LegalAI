@@ -1,11 +1,10 @@
 """Tests for AI Orchestrator core modules."""
 
-import pytest
 
 
 def test_get_llm_provider():
     """Test LLM provider factory."""
-    from app.core.llm_providers import get_llm_provider, GeminiProvider, OllamaProvider
+    from app.core.llm_providers import GeminiProvider, OllamaProvider, get_llm_provider
 
     provider = get_llm_provider("gemini", api_key="test-key")
     assert isinstance(provider, GeminiProvider)
@@ -31,7 +30,7 @@ def test_context_manager():
 
 def test_citation_generation():
     """Test citation generation."""
-    from app.core.citation import generate_citations, format_citation_string
+    from app.core.citation import generate_citations
 
     chunks = [
         {"id": "1", "source": "Contract A", "page": 1},

@@ -1,7 +1,6 @@
 """Text cleaning utilities for document processing."""
 
 import re
-from typing import Optional
 
 
 def clean_text(text: str) -> str:

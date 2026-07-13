@@ -26,6 +26,8 @@ NextJS is a framework for building web applications with React. It provides:
 
 ## Quick Start
 
+### Development (Local)
+
 ```bash
 # Navigate to the frontend
 cd frontend
@@ -38,6 +40,38 @@ pnpm dev
 
 # Open browser
 open http://localhost:3000
+```
+
+### Using Docker (Recommended)
+
+```bash
+# From the project root
+cd legal-ai
+
+# Build and run with docker-compose
+docker compose up -d frontend
+
+# Open browser
+open http://localhost:3000
+```
+
+## Docker Configuration
+
+The frontend is configured to run in a development container with hot-reload. The Dockerfile uses pnpm for dependency management to match the monorepo setup.
+
+### Key Dockerfile Features:
+- Uses Node 18 Alpine base image
+- Installs pnpm globally
+- Installs dependencies from monorepo root (using pnpm-lock.yaml)
+- Mounts source code for hot-reload during development
+
+### Environment Variables
+
+Create `.env.local` file:
+```bash
+NEXT_PUBLIC_API_URL=http://localhost:8000
+NEXT_PUBLIC_CHAT_ENDPOINT=/api/chat
+NEXT_PUBLIC_SEARCH_ENDPOINT=/api/search
 ```
 
 ## Project Structure
@@ -57,6 +91,9 @@ frontend/
 │   ├── history/            # History page
 │   └── login/              # Login page
 ├── components/
+│   ├── providers/
+│   │   ├── theme-provider.tsx  # Dark/light theme context
+│   │   └── query-provider.tsx  # React Query provider
 │   └── ui/
 │       ├── card.tsx        # Card component
 │       ├── button.tsx      # Button component
@@ -66,6 +103,8 @@ frontend/
 │   └── store/
 │       └── chat-store.ts   # Chat state management
 ├── package.json
+├── next.config.js          # Next.js configuration
+├── tailwind.config.js      # Tailwind CSS config
 └── README.md
 ```
 
@@ -128,15 +167,6 @@ const response = await fetch('/api/endpoint', {
   body: JSON.stringify({ data: 'value' })
 })
 const result = await response.json()
-```
-
-## Environment Variables
-
-Create `.env.local` file:
-```bash
-NEXT_PUBLIC_API_URL=http://localhost:8000
-NEXT_PUBLIC_CHAT_ENDPOINT=/api/chat
-NEXT_PUBLIC_SEARCH_ENDPOINT=/api/search
 ```
 
 ## For Junior Developers

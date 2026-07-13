@@ -1,0 +1,240 @@
+# LegalAI AI Assistant Rules
+
+This document provides context for AI assistants working on the LegalAI project.
+
+## Project Overview
+
+LegalAI is a production-grade microservices monorepo for AI-powered legal document analysis and management. It processes legal documents through a sophisticated pipeline involving crawlers, storage, ETL processing, and AI services to provide capabilities to lawyers.
+
+## Architecture Summary
+
+```
+Internet → Crawlers → Object Storage → Metadata Queue → Airflow/Spark → PostgreSQL/Qdrant
+                                                        ↓
+                                          AI Orchestrator → Gemini/Ollama
+                                                        ↓
+                                          API Gateway → Frontend → Lawyers
+```
+
+## Project Structure
+
+```
+legal-ai/
+├── services/           # Backend microservices (FastAPI)
+│   ├── api-gateway/    # Unified API entry point (port 8000)
+│   ├── auth-service/   # Authentication (port 8001)
+│   ├── ai-orchestrator/ # AI model routing (port 8002)
+│   ├── search-service/ # Vector search (port 8003)
+│   ├── embedding-service/ # Embeddings (port 8004)
+│   ├── crawler-service/ # Document crawling (port 8005)
+│   ├── metadata-service/ # Document metadata (port 8006)
+│   ├── document-service/ # Document CRUD (port 8007)
+│   └── observability-service/ # Monitoring (port 8008)
+├── frontend/           # NextJS frontend (port 3000)
+├── spark/              # Spark ETL jobs and processors
+├── airflow/            # Airflow DAG definitions
+├── shared/             # Shared Python libraries
+├── docker/             # Docker configurations
+├── helm/               # Kubernetes Helm charts
+├── infra/              # Terraform infrastructure
+├── scripts/            # Development/operations scripts
+└── tests/              # Test suites
+```
+
+## Technology Stack
+
+### Backend Services
+- **Framework**: FastAPI with uvicorn ASGI server
+- **Language**: Python 3.11+
+- **Configuration**: pydantic-settings with environment variables
+- **Logging**: loguru
+- **HTTP Client**: httpx
+- **Database**: PostgreSQL 16 with SQLAlchemy/Alembic
+- **Cache**: Redis 7
+- **Vector DB**: Qdrant v1.9.0
+- **Object Storage**: MinIO (GCS-compatible API)
+- **Orchestration**: Apache Airflow 2.9.0
+- **Processing**: Apache Spark 3.5.1
+
+### Frontend
+- **Framework**: Next.js 14+
+- **Language**: TypeScript
+- **Styling**: Tailwind CSS
+- **State**: React Query/TanStack Query
+- **Package Manager**: pnpm 9+
+
+### Observability
+- **Metrics**: Prometheus + Grafana
+- **Logging**: Loki
+- **Tracing**: Tempo + Jaeger
+
+## Service Architecture Convention
+
+All backend services follow a consistent structure:
+```
+services/{service-name}/
+├── app/
+│   ├── main.py         # FastAPI application entry point
+│   ├── core/           # Business logic modules
+│   │   └── __init__.py
+│   └── config/         # Configuration (pydantic-settings)
+│       └── __init__.py
+├── tests/              # Test files
+├── requirements.txt    # Python dependencies
+└── README.md           # Service documentation
+```
+
+Each service must have a `/health` endpoint returning `{"status": "ok", "service": "<service-name>"}`.
+
+## Frontend Structure
+
+```
+frontend/
+├── app/                # Next.js App Router pages
+│   ├── layout.tsx      # Root layout
+│   ├── page.tsx        # Home page
+│   ├── chat/           # Chat interface
+│   ├── search/         # Document search
+│   ├── documents/      # Document management
+│   ├── dashboard/      # Overview dashboard
+│   ├── observability/  # System monitoring
+│   ├── settings/       # Configuration
+│   ├── admin/          # Admin panel
+│   └── history/        # Conversation history
+├── components/
+│   ├── ui/             # Reusable UI components
+│   └── providers/      # Context providers
+└── lib/                # Utilities and stores
+```
+
+## Coding Conventions
+
+### Python Services
+- Use Pydantic models for request/response validation
+- Use pydantic-settings for configuration management
+- Use loguru for structured logging
+- Async/await for all I/O operations
+- Type hints required for all functions
+- Follow existing naming patterns in codebase
+
+### Frontend (TypeScript)
+- Use Tailwind CSS for styling
+- Use React Query for server state management
+- Use functional components with hooks
+- Follow Next.js App Router conventions
+
+### FastAPI Endpoints
+```python
+# Always return consistent response format
+@app.get("/health")
+async def health_check() -> dict[str, str]:
+    return {"status": "ok", "service": "service-name"}
+
+# Use Pydantic models for request bodies
+class RequestModel(BaseModel):
+    field: str
+```
+
+## Key Patterns
+
+### AI Orchestrator RAG Pipeline
+1. Retrieve context from vector store (via Search Service)
+2. Build context window with conversation history
+3. Call LLM provider (Gemini/Ollama)
+4. Apply guardrails and hallucination detection
+5. Generate citations from source documents
+
+### LLM Providers
+- Gemini (Google Generative AI) - Primary
+- Ollama - Local fallback
+- Support for future Claude/OpenAI integration
+
+### Database Migrations
+Use Alembic for migrations in auth-service (SQLAlchemy-based).
+
+## Development Commands
+
+From the `legal-ai/` directory:
+```bash
+# Verify environment
+./scripts/verify_environment.sh
+
+# Start full development environment
+./trigger.sh
+
+# Run with make (alternative)
+make install
+make dev
+make lint
+make test
+
+# Stop services
+./scripts/stop.sh
+
+# Reset (clean restart)
+./scripts/reset.sh
+
+# Clean up Docker resources
+./scripts/cleanup.sh
+```
+
+## Environment Variables
+
+Key variables (in `.env`):
+- `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB` - Database credentials
+- `GEMINI_API_KEY` - Google AI API key
+- `OLLAMA_API_KEY` - Ollama API key (if using)
+- `MINIO_USER`, `MINIO_PASSWORD` - Object storage credentials
+- `GRAFANA_USER`, `GRAFANA_PASSWORD` - Grafana admin credentials
+- `AIRFLOW_USER`, `AIRFLOW_PASSWORD` - Airflow credentials
+
+## Service Ports
+
+| Service | Port | URL |
+|---------|------|-----|
+| Frontend | 3000 | http://localhost:3000 |
+| API Gateway | 8000 | http://localhost:8000 |
+| Auth Service | 8001 | http://localhost:8001 |
+| AI Orchestrator | 8002 | http://localhost:8002 |
+| Search Service | 8003 | http://localhost:8003 |
+| Embedding Service | 8004 | http://localhost:8004 |
+| Crawler Service | 8005 | http://localhost:8005 |
+| Metadata Service | 8006 | http://localhost:8006 |
+| Document Service | 8007 | http://localhost:8007 |
+| Observability Service | 8008 | http://localhost:8008 |
+
+## Testing
+
+- Python tests use pytest
+- TypeScript tests use Jest/React Testing Library
+- Integration tests in `tests/` directory
+- Each service has its own `tests/` subdirectory
+
+## Docker
+
+- Development uses hot-reload (`--reload` flag)
+- All services run in containers with shared network `legal-ai-network`
+- Use `docker compose logs -f <service>` for debugging
+- Access containers with `docker exec -it legal-ai-<service-name> bash`
+
+## Linting & Formatting
+
+- Python: ruff (configured in `ruff.toml`)
+- TypeScript: ESLint + Prettier
+- Run `make lint` for all linters
+- Run `make format` for code formatting
+
+## Documentation
+
+- `ARCHITECTURE.md` - System architecture overview
+- `docs/architecture/` - Detailed architecture documentation
+- `docs/project-context.md` - Project context for developers
+- Individual service `README.md` files for specifics
+
+## Key Files to Understand
+
+- `legal-ai/services/ai-orchestrator/app/main.py` - AI orchestration entry point
+- `legal-ai/services/ai-orchestrator/app/core/llm_providers.py` - LLM integration
+- `legal-ai/docker-compose.yml` - All service configurations
+- `legal-ai/scripts/trigger.sh` - Development setup entry point
+- `legal-ai/.env.example` - Environment template (create `.env` from this)

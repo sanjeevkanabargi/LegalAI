@@ -1,6 +1,6 @@
 """Metadata-based search."""
 
-from typing import Any, Optional
+from typing import Any
 
 import httpx
 

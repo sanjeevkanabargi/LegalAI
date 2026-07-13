@@ -1,0 +1,331 @@
+{
+  "id": null,
+  "title": "LegalAI Overview",
+  "tags": ["legalai", "monitoring"],
+  "timezone": "browser",
+  "schemaVersion": 26,
+  "version": 1,
+  "refresh": "30s",
+  "panels": [
+    {
+      "type": "stat",
+      "title": "Active Services",
+      "gridPos": {"h": 4, "w": 4, "x": 0, "y": 0},
+      "targets": [
+        {
+          "expr": "count(up{job=~\"legal-ai.*\"})",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {"color": "red", "value": null},
+              {"color": "green", "value": 1}
+            ]
+          }
+        }
+      }
+    },
+    {
+      "type": "stat",
+      "title": "API Requests (Total)",
+      "gridPos": {"h": 4, "w": 4, "x": 4, "y": 0},
+      "targets": [
+        {
+          "expr": "sum(http_requests_total{job=~\"legal-ai.*\"})",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "type": "gauge",
+      "title": "API Success Rate",
+      "gridPos": {"h": 4, "w": 4, "x": 8, "y": 0},
+      "targets": [
+        {
+          "expr": "sum(rate(http_requests_total{job=~\"legal-ai.*\",code=~\"2..\"}[5m])) / sum(rate(http_requests_total{job=~\"legal-ai.*\"}[5m])) * 100",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "min": 0,
+          "max": 100,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {"color": "red", "value": null},
+              {"color": "orange", "value": 80},
+              {"color": "green", "value": 95}
+            ]
+          }
+        }
+      }
+    },
+    {
+      "type": "gauge",
+      "title": "API Error Rate",
+      "gridPos": {"h": 4, "w": 4, "x": 12, "y": 0},
+      "targets": [
+        {
+          "expr": "sum(rate(http_requests_total{job=~\"legal-ai.*\",code=~\"5..\"}[5m])) / sum(rate(http_requests_total{job=~\"legal-ai.*\"}[5m])) * 100",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "min": 0,
+          "max": 100,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {"color": "green", "value": null},
+              {"color": "orange", "value": 1},
+              {"color": "red", "value": 5}
+            ]
+          }
+        }
+      }
+    },
+    {
+      "type": "stat",
+      "title": "Frontend Requests",
+      "gridPos": {"h": 4, "w": 4, "x": 16, "y": 0},
+      "targets": [
+        {
+          "expr": "sum(http_requests_total{job=~\"legal-ai-frontend.*\"})",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "type": "timeseries",
+      "title": "API Requests Rate (Last Hour)",
+      "gridPos": {"h": 8, "w": 12, "x": 0, "y": 4},
+      "targets": [
+        {
+          "expr": "sum(rate(http_requests_total{job=~\"legal-ai.*\"}[5m])) by (job)",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "reqps"
+        }
+      }
+    },
+    {
+      "type": "timeseries",
+      "title": "API Response Time (95th Percentile)",
+      "gridPos": {"h": 8, "w": 12, "x": 12, "y": 4},
+      "targets": [
+        {
+          "expr": "histogram_quantile(0.95, sum(rate(http_request_duration_seconds_bucket{job=~\"legal-ai.*\"}[5m])) by (le, job)",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "seconds"
+        }
+      }
+    },
+    {
+      "type": "stat",
+      "title": "Spark Jobs Completed",
+      "gridPos": {"h": 4, "w": 4, "x": 0, "y": 12},
+      "targets": [
+        {
+          "expr": "sum(spark_job_successful{job=~\"spark.*\"})",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "type": "stat",
+      "title": "Spark Jobs Failed",
+      "gridPos": {"h": 4, "w": 4, "x": 4, "y": 12},
+      "targets": [
+        {
+          "expr": "sum(spark_job_failed{job=~\"spark.*\"})",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {"color": "green", "value": null},
+              {"color": "red", "value": 1}
+            ]
+          }
+        }
+      }
+    },
+    {
+      "type": "timeseries",
+      "title": "Spark Job Duration (Seconds)",
+      "gridPos": {"h": 8, "w": 8, "x": 8, "y": 12},
+      "targets": [
+        {
+          "expr": "spark_job_duration_seconds{job=~\"spark.*\"}",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "seconds"
+        }
+      }
+    },
+    {
+      "type": "stat",
+      "title": "Airflow DAG Runs (Last 24h)",
+      "gridPos": {"h": 4, "w": 4, "x": 16, "y": 12},
+      "targets": [
+        {
+          "expr": "sum(increase(airflow_dag_run_count{job=~\"airflow.*\"}[24h]))",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "type": "stat",
+      "title": "Airflow Task Success Rate",
+      "gridPos": {"h": 4, "w": 4, "x": 16, "y": 16},
+      "targets": [
+        {
+          "expr": "sum(rate(airflow_task_success{job=~\"airflow.*\"}[5m])) / sum(rate(airflow_task_state{job=~\"airflow.*\"}[5m])) * 100",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "min": 0,
+          "max": 100
+        }
+      }
+    },
+    {
+      "type": "stat",
+      "title": "Documents in Qdrant",
+      "gridPos": {"h": 4, "w": 4, "x": 0, "y": 20},
+      "targets": [
+        {
+          "expr": "sum(qdrant_collection_points_count)",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "type": "timeseries",
+      "title": "Documents Ingested (PostgreSQL)",
+      "gridPos": {"h": 8, "w": 12, "x": 4, "y": 20},
+      "targets": [
+        {
+          "expr": "sum(increase(postgresql_tuples_inserted_total{job=~\"legal-ai-postgres.*\"}[5m]))",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        }
+      }
+    },
+    {
+      "type": "stat",
+      "title": "Frontend Response Time (Seconds)",
+      "gridPos": {"h": 4, "w": 4, "x": 16, "y": 20},
+      "targets": [
+        {
+          "expr": "avg(http_response_time_seconds{job=~\"legal-ai-frontend.*\"})",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "seconds"
+        }
+      }
+    },
+    {
+      "type": "timeseries",
+      "title": "PostgreSQL Connections",
+      "gridPos": {"h": 8, "w": 12, "x": 4, "y": 28},
+      "targets": [
+        {
+          "expr": "pg_stat_database_numbackends{datname=\"legalai\"}",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "type": "stat",
+      "title": "PostgreSQL Disk Usage (MB)",
+      "gridPos": {"h": 4, "w": 4, "x": 16, "y": 28},
+      "targets": [
+        {
+          "expr": "pg_database_size_bytes{datname=\"legalai\"} / 1024 / 1024",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "mbytes"
+        }
+      }
+    },
+    {
+      "type": "stat",
+      "title": "Redis Memory Usage (MB)",
+      "gridPos": {"h": 4, "w": 4, "x": 16, "y": 32},
+      "targets": [
+        {
+          "expr": "redis_memory_used_bytes / 1024 / 1024",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "mbytes"
+        }
+      }
+    },
+    {
+      "type": "stat",
+      "title": "Qdrant Vectors Stored (MB)",
+      "gridPos": {"h": 4, "w": 4, "x": 16, "y": 36},
+      "targets": [
+        {
+          "expr": "sum(qdrant_collection_vectors_size_bytes) / 1024 / 1024",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "mbytes"
+        }
+      }
+    },
+    {
+      "type": "table",
+      "title": "Service Health Status",
+      "gridPos": {"h": 8, "w": 24, "x": 0, "y": 40},
+      "targets": [
+        {
+          "expr": "up{job=~\"legal-ai.*\"}",
+          "refId": "A"
+        }
+      ]
+    }
+  ]
+}

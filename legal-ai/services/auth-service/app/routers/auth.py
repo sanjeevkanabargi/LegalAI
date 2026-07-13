@@ -19,7 +19,14 @@ from app.core import (
     hash_token,
 )
 from app.database import get_db
-from app.models import AuditLog, InviteToken, PasswordResetToken, RefreshToken, Role, User
+from app.models import (
+    AuditLog,
+    InviteToken,
+    PasswordResetToken,
+    RefreshToken,
+    Role,
+    User,
+)
 
 router = APIRouter(prefix="/api/v1/auth", tags=["auth"])
 
@@ -93,7 +100,6 @@ async def register(
     db: AsyncSession = Depends(get_db),
 ) -> dict[str, Any]:
     """Register a new user."""
-    from app.schemas import RegisterRequest
 
     # Check if user already exists
     result = await db.execute(select(User).where(User.email == user_in.email))
@@ -131,7 +137,6 @@ async def login(
     db: AsyncSession = Depends(get_db),
 ) -> dict[str, Any]:
     """Login with email and password."""
-    from app.schemas import LoginRequest, LoginResponse
 
     user = await authenticate_user(login_in.email, login_in.password, db)
     if not user:
@@ -183,7 +188,6 @@ async def refresh(
     db: AsyncSession = Depends(get_db),
 ) -> dict[str, Any]:
     """Refresh access token using refresh token."""
-    from app.schemas import TokenResponse
 
     try:
         payload = jwt.decode(
@@ -265,7 +269,6 @@ async def password_reset_request(
     db: AsyncSession = Depends(get_db),
 ) -> dict[str, str]:
     """Request password reset."""
-    from app.schemas import PasswordResetRequest
 
     result = await db.execute(select(User).where(User.email == reset_in.email))
     user = result.scalar_one_or_none()
@@ -295,7 +298,6 @@ async def password_reset_confirm(
     db: AsyncSession = Depends(get_db),
 ) -> dict[str, str]:
     """Confirm password reset with token."""
-    from app.schemas import PasswordResetConfirm
 
     # This would validate the token hash in production
     # For simplicity, we'll mark all tokens as used
@@ -334,7 +336,6 @@ async def invite_user(
     db: AsyncSession = Depends(get_db),
 ) -> InviteToken:
     """Invite a new user (admin only)."""
-    from app.schemas import InviteCreate, InviteResponse
 
     # Check if user has admin role (RBAC)
     roles = [role.name for role in current_user.roles]
@@ -372,7 +373,6 @@ async def get_me(
     current_user: User = Depends(get_current_user),
 ) -> User:
     """Get current user profile."""
-    from app.schemas import UserResponse
 
     return current_user
 

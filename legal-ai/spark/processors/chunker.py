@@ -1,7 +1,6 @@
 """Document chunking utilities for creating embeddings-friendly chunks."""
 
 import re
-from typing import Optional
 
 
 def chunk_text(

@@ -4,8 +4,8 @@ from contextlib import asynccontextmanager
 from typing import Any
 
 from fastapi import FastAPI
-from prometheus_client import Counter, Histogram, Gauge, generate_latest
 from loguru import logger
+from prometheus_client import Counter, Gauge, Histogram, generate_latest
 
 # Metrics
 api_requests = Counter('api_requests_total', 'Total API requests', ['service', 'endpoint'])

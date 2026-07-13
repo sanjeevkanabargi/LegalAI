@@ -1,7 +1,6 @@
 """Base job class for Spark ETL jobs."""
 
 from abc import ABC, abstractmethod
-from typing import Any
 
 from pyspark.sql import DataFrame, SparkSession
 

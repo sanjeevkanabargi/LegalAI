@@ -1,7 +1,7 @@
 """Conversation memory management."""
 
 import json
-from typing import Any, Optional
+from typing import Any
 
 import redis.asyncio as redis
 
@@ -44,7 +44,7 @@ class ConversationMemory:
         key = f"conversation:{conversation_id}"
         await self.redis_client.delete(key)
 
-    async def get_summary(self, conversation_id: str) -> Optional[str]:
+    async def get_summary(self, conversation_id: str) -> str | None:
         """Get cached conversation summary."""
         key = f"conversation:{conversation_id}:summary"
         summary = await self.redis_client.get(key)

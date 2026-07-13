@@ -1,6 +1,5 @@
 """Tests for text cleaning utilities."""
 
-import pytest
 
 
 def test_clean_text():

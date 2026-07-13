@@ -1,9 +1,8 @@
 """API Gateway configuration settings."""
 
 import os
-from typing import Any
 
-from pydantic import Field, field_validator
+from pydantic import Field
 from pydantic_settings import BaseSettings
 
 

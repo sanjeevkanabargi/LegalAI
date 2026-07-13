@@ -5,17 +5,12 @@ This job reads raw documents from storage, extracts text, cleans it, chunks it,
 and writes the processed data to Parquet format while updating PostgreSQL metadata.
 """
 
-import os
-import sys
 from typing import Any
 
-from pyspark.sql import DataFrame, SparkSession
 from pyspark.sql.functions import col, udf
-from pyspark.sql.types import StringType, IntegerType, MapType
+from pyspark.sql.types import StringType, IntegerType
 
-from spark.jobs.base_job import BaseJob
-from spark.processors.cleaner import clean_text, clean_html
-from spark.processors.chunker import get_chunks
+from spark.processors.cleaner import clean_text
 from spark.utils.config import get_spark_config
 from spark.utils.logging import setup_logging
 

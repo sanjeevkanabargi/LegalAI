@@ -34,7 +34,19 @@ Internet → Crawlers → Object Storage → Metadata Queue → Airflow/Spark �
 - **Docker** and **Docker Compose** - For running databases
 - **Make** - For running commands
 
-### Installation
+### Quick Start with Docker (Recommended)
+
+```bash
+# From the project root (legal-ai/)
+docker compose up -d
+
+# Frontend will be available at http://localhost:3000
+# API Gateway at http://localhost:8000
+```
+
+### Manual Installation
+
+Alternatively, you can set up each component separately:
 
 ```bash
 # Step 1: Install all dependencies
@@ -72,6 +84,8 @@ legal-ai/
 ├── helm/                  # Kubernetes deployment files
 ├── infra/terraform/       # Cloud infrastructure setup
 ├── docker/                # Docker configurations
+│   ├── frontend.Dockerfile    # Frontend Docker build (uses pnpm)
+│   └── services.Dockerfile    # Backend services Docker build
 └── tests/                 # Test suites
 ```
 
@@ -165,6 +179,7 @@ make run-search
 - [Architecture](ARCHITECTURE.md) - High-level architecture
 - [Contributing](CONTRIBUTING.md) - How to contribute
 - [docs/](docs/) - Additional documentation
+- [Frontend README](frontend/README.md) - Frontend development guide
 
 ## License
 

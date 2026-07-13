@@ -1,7 +1,6 @@
 """Spark configuration utilities."""
 
 import os
-from typing import Any
 
 from pyspark.sql import SparkSession
 

@@ -1,6 +1,5 @@
 """Tests for search service core modules."""
 
-import pytest
 
 
 def test_rank_results():

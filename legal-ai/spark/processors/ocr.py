@@ -1,7 +1,5 @@
 """OCR utilities for document processing using Tesseract."""
 
-import os
-from typing import Optional
 
 
 def extract_text_from_image(image_path: str) -> str:

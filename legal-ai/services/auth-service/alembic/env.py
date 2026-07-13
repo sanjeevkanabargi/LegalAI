@@ -1,15 +1,13 @@
 """Alembic environment configuration."""
 
-import os
 from logging.config import fileConfig
 
 from sqlalchemy import create_engine, pool
 
-from app.config import settings
-from app.database import Base
-
 # Import alembic context
 from alembic import context
+from app.config import settings
+from app.database import Base
 
 # Set up config
 config = context.config

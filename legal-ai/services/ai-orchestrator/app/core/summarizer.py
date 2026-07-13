@@ -2,8 +2,8 @@
 
 from typing import Any
 
-from app.core.prompt_builder import build_prompt
 from app.core.llm_providers import get_llm_provider
+from app.core.prompt_builder import build_prompt
 
 
 async def summarize_conversation(

@@ -3,19 +3,25 @@
 from contextlib import asynccontextmanager
 from typing import Any
 
+from app.config import settings
+from app.core.citation import format_citation_string, generate_citations
+from app.core.context import ContextManager
+from app.core.conversation_memory import ConversationMemory
+from app.core.guardrails import apply_guardrails
+from app.core.hallucination import detect_hallucinations
+from app.core.llm_providers import get_llm_provider
+from app.core.prompt_builder import build_prompt
+from app.core.retriever import retrieve_context
 from fastapi import FastAPI
 from fastapi.responses import StreamingResponse
 from loguru import logger
+from pydantic import BaseModel
 
-from app.config import settings
-from app.core.llm_providers import get_llm_provider
-from app.core.conversation_memory import ConversationMemory
-from app.core.prompt_builder import build_prompt, build_rag_prompt
-from app.core.retriever import retrieve_context
-from app.core.citation import generate_citations, format_citation_string
-from app.core.hallucination import detect_hallucinations, verify_facts
-from app.core.guardrails import apply_guardrails
-from app.core.context import ContextManager
+
+class ChatRequest(BaseModel):
+    query: str
+    conversation_id: str | None = None
+    provider: str | None = None
 
 
 @asynccontextmanager
@@ -56,12 +62,11 @@ async def health_check() -> dict[str, str]:
 
 
 @app.post("/chat")
-async def chat(
-    query: str,
-    conversation_id: str = None,
-    provider: str = None,
-) -> dict[str, Any]:
+async def chat(request: ChatRequest) -> dict[str, Any]:
     """Chat endpoint - orchestrates the full RAG pipeline."""
+    query = request.query
+    conversation_id = request.conversation_id
+
     # Get conversation history
     history = []
     if conversation_id and conversation_memory:
@@ -107,12 +112,11 @@ async def chat(
 
 
 @app.post("/chat/stream")
-async def chat_stream(
-    query: str,
-    conversation_id: str = None,
-    provider: str = None,
-) -> StreamingResponse:
+async def chat_stream(request: ChatRequest) -> StreamingResponse:
     """Streaming chat endpoint."""
+    query = request.query
+    conversation_id = request.conversation_id
+
     async def stream_generator():
         # Get conversation history
         history = []

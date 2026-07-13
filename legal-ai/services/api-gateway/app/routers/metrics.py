@@ -1,8 +1,7 @@
 """Metrics endpoint for Prometheus scraping."""
 
-from typing import Any
 
-from fastapi import APIRouter, Response, status
+from fastapi import APIRouter, Response
 from prometheus_client import (
     CONTENT_TYPE_LATEST,
     REGISTRY,

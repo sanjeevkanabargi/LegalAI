@@ -33,11 +33,6 @@ services:
       - qdrant_data:/qdrant/storage
     networks:
       - legal-ai-network
-    healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:6333/readiness"]
-      interval: 10s
-      timeout: 5s
-      retries: 5
 
   # Redis Cache
   redis:
@@ -76,10 +71,9 @@ services:
 
   # Spark Master
   spark-master:
-    image: bitnami/spark:3.5
+    image: apache/spark:3.5.1
     container_name: legal-ai-spark-master
-    environment:
-      - SPARK_MODE=master
+    command: /opt/spark/bin/spark-class org.apache.spark.deploy.master.Master
     ports:
       - "8080:8080"
       - "7077:7077"
@@ -93,20 +87,25 @@ services:
       interval: 15s
       timeout: 10s
       retries: 5
+      start_period: 15s
 
   # Spark Worker
   spark-worker:
-    image: bitnami/spark:3.5
+    image: apache/spark:3.5.1
     container_name: legal-ai-spark-worker
-    environment:
-      - SPARK_MODE=worker
-      - SPARK_MASTER_URL=spark://spark-master:7077
+    command: /opt/spark/bin/spark-class org.apache.spark.deploy.worker.Worker spark://spark-master:7077
     depends_on:
       - spark-master
     volumes:
       - spark_worker_data:/opt/spark-events
     networks:
       - legal-ai-network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8081"]
+      interval: 15s
+      timeout: 10s
+      retries: 5
+      start_period: 20s
 
   # Airflow
   airflow:
@@ -114,8 +113,8 @@ services:
     container_name: legal-ai-airflow
     environment:
       - AIRFLOW__CORE__EXECUTOR=LocalExecutor
-      - AIRFLOW__CORE__SQL_ALCHEMY_CONN=postgresql+psycopg2://legalai:legalai@postgres:5432/legalai
-      - AIRFLOW__CORE__FERNET_KEY=${AIRFLOW_FERNET_KEY:-}
+      - AIRFLOW__DATABASE__SQL_ALCHEMY_CONN=postgresql+psycopg2://legalai:legalai@postgres:5432/legalai
+      - AIRFLOW__CORE__FERNET_KEY=${AIRFLOW_FERNET_KEY:-hdypQixvT9U_PcIjQfhXKJiz8VM1kI1VXaDPB925Yjo=}
       - _AIRFLOW_DB_UPGRADE=true
       - _AIRFLOW_WWW_USER_CREATE=true
       - _AIRFLOW_WWW_USER_USERNAME=${AIRFLOW_USER:-airflow}
@@ -130,11 +129,13 @@ services:
       - redis
     networks:
       - legal-ai-network
+    command: airflow standalone
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:8080/health"]
       interval: 15s
       timeout: 10s
       retries: 10
+      start_period: 30s
 
   # Grafana
   grafana:
@@ -202,7 +203,7 @@ services:
       - "4317:4317"
       - "4318:4318"
     volumes:
-      - tempo_data:/tempo
+      - tempo_data:/data
       - ./tempo:/etc/tempo
     networks:
       - legal-ai-network
@@ -234,24 +235,22 @@ services:
   # Frontend (NextJS)
   frontend:
     build:
-      context: ./frontend
-      dockerfile: ../docker/frontend.Dockerfile
+      context: .
+      dockerfile: ./docker/frontend.Dockerfile
       target: development
     container_name: legal-ai-frontend
     ports:
       - "3000:3000"
-    volumes:
-      - ./frontend:/app
-      - /app/node_modules
     networks:
       - legal-ai-network
     depends_on:
       - api-gateway
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:3000"]
-      interval: 15s
+      interval: 30s
       timeout: 10s
       retries: 10
+      start_period: 60s
 
   # API Gateway
   api-gateway:
@@ -259,6 +258,7 @@ services:
       context: ./services/api-gateway
       dockerfile: ../../docker/services.Dockerfile
     container_name: legal-ai-api-gateway
+    command: ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--reload"]
     ports:
       - "8000:8000"
     environment:
@@ -273,7 +273,7 @@ services:
       redis:
         condition: service_healthy
       qdrant:
-        condition: service_healthy
+        condition: service_started
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
       interval: 10s
@@ -286,6 +286,7 @@ services:
       context: ./services/auth-service
       dockerfile: ../../docker/services.Dockerfile
     container_name: legal-ai-auth-service
+    command: ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8001", "--reload"]
     ports:
       - "8001:8001"
     environment:
@@ -310,6 +311,7 @@ services:
       context: ./services/ai-orchestrator
       dockerfile: ../../docker/services.Dockerfile
     container_name: legal-ai-ai-orchestrator
+    command: ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8002", "--reload"]
     ports:
       - "8002:8002"
     environment:
@@ -331,15 +333,13 @@ services:
       context: ./services/search-service
       dockerfile: ../../docker/services.Dockerfile
     container_name: legal-ai-search-service
+    command: ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8003", "--reload"]
     ports:
       - "8003:8003"
     environment:
       - QDRANT_URL=http://qdrant:6333
     networks:
       - legal-ai-network
-    depends_on:
-      qdrant:
-        condition: service_healthy
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:8003/health"]
       interval: 10s
@@ -352,6 +352,7 @@ services:
       context: ./services/embedding-service
       dockerfile: ../../docker/services.Dockerfile
     container_name: legal-ai-embedding-service
+    command: ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8004", "--reload"]
     ports:
       - "8004:8004"
     environment:
@@ -373,6 +374,7 @@ services:
       context: ./services/crawler-service
       dockerfile: ../../docker/services.Dockerfile
     container_name: legal-ai-crawler-service
+    command: ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8005", "--reload"]
     ports:
       - "8005:8005"
     environment:
@@ -397,6 +399,7 @@ services:
       context: ./services/metadata-service
       dockerfile: ../../docker/services.Dockerfile
     container_name: legal-ai-metadata-service
+    command: ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8006", "--reload"]
     ports:
       - "8006:8006"
     environment:
@@ -421,6 +424,7 @@ services:
       context: ./services/document-service
       dockerfile: ../../docker/services.Dockerfile
     container_name: legal-ai-document-service
+    command: ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8007", "--reload"]
     ports:
       - "8007:8007"
     environment:
@@ -445,6 +449,7 @@ services:
       context: ./services/observability-service
       dockerfile: ../../docker/services.Dockerfile
     container_name: legal-ai-observability-service
+    command: ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8008", "--reload"]
     ports:
       - "8008:8008"
     environment:
@@ -454,9 +459,9 @@ services:
       - legal-ai-network
     depends_on:
       prometheus:
-        condition: service_healthy
+        condition: service_started
       loki:
-        condition: service_healthy
+        condition: service_started
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:8008/health"]
       interval: 10s
@@ -479,3 +484,4 @@ volumes:
   loki_data:
   tempo_data:
   traefik_data:
+  frontend_node_modules:

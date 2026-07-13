@@ -2,7 +2,6 @@
 
 import time
 from abc import ABC, abstractmethod
-from typing import Any
 
 from tenacity import retry, stop_after_attempt, wait_exponential
 
@@ -24,8 +23,8 @@ class EmbeddingProvider(ABC):
 class SentenceTransformersProvider(EmbeddingProvider):
     """Sentence Transformers embedding provider."""
 
-    def __init__(self, model_name: str = "all-MiniLM-L6-v2"):
-        """Initialize with model name."""
+    def __init__(self, model_name: str = "all-MiniLM-L6-v2", **kwargs):
+        """Initialize with model name. Ignores extra kwargs like api_key, url, model."""
         self.model_name = model_name
         self._model = None
 
@@ -103,7 +102,6 @@ class OllamaProvider(EmbeddingProvider):
 
     def embed_batch(self, texts: list[str]) -> list[list[float]]:
         """Generate embeddings for multiple texts."""
-        import httpx
 
         embeddings = []
         for text in texts:

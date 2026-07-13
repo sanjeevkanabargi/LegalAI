@@ -1,6 +1,6 @@
 """BM25 keyword search implementation."""
 
-from typing import Any, Optional
+from typing import Any
 
 
 async def bm25_search(
@@ -20,7 +20,6 @@ async def bm25_search(
     """
     # Placeholder for BM25 implementation
     # Would integrate with Elasticsearch or SQLite FTS
-    from rank_bm25 import BM25Okapi
 
     # For demo, return empty - real implementation would search documents
     return []

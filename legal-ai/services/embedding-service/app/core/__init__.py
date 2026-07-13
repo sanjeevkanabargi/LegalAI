@@ -1,6 +1,11 @@
 """Embedding service core package."""
 
-from spark.embedding.providers import EmbeddingProvider, GoogleProvider, SentenceTransformersProvider, OllamaProvider
+from .providers import (
+    EmbeddingProvider,
+    GoogleProvider,
+    OllamaProvider,
+    SentenceTransformersProvider,
+)
 
 __all__ = [
     "EmbeddingProvider",

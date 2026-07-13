@@ -1,6 +1,5 @@
 """Tests for document chunking utilities."""
 
-import pytest
 
 
 def test_chunk_text():

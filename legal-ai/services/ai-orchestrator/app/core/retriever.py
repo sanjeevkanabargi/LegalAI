@@ -1,13 +1,14 @@
 """Retriever for document context."""
 
+from typing import Any
+
 import httpx
-from typing import Any, Optional
 
 
 async def retrieve_context(
     query: str,
-    embedding_service_url: str = "http://localhost:8004",
-    search_service_url: str = "http://localhost:8003",
+    embedding_service_url: str = "http://embedding-service:8004",
+    search_service_url: str = "http://search-service:8003",
     top_k: int = 5,
 ) -> list[dict[str, Any]]:
     """Retrieve relevant document chunks for a query.
@@ -42,7 +43,7 @@ async def retrieve_context(
 
 async def retrieve_context_by_document(
     document_id: str,
-    embedding_service_url: str = "http://localhost:8004",
+    embedding_service_url: str = "http://embedding-service:8004",
 ) -> list[dict[str, Any]]:
     """Retrieve all chunks for a specific document.
 

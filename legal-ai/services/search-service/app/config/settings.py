@@ -1,13 +1,12 @@
 """Search service configuration settings."""
 
 import os
-from typing import Any
 
-from pydantic import Field
+from pydantic import BaseModel, Field
 from pydantic_settings import BaseSettings
 
 
-class ServiceConfig(BaseSettings):
+class ServiceConfig(BaseModel):
     """Service configuration."""
 
     name: str = "search-service"
@@ -17,14 +16,14 @@ class ServiceConfig(BaseSettings):
     debug: bool = False
 
 
-class QdrantConfig(BaseSettings):
+class QdrantConfig(BaseModel):
     """Qdrant configuration."""
 
     url: str = Field(default=os.getenv("QDRANT_URL", "http://localhost:6333"))
     collection_name: str = "document_embeddings"
 
 
-class SearchConfig(BaseSettings):
+class SearchConfig(BaseModel):
     """Search configuration."""
 
     default_limit: int = 10

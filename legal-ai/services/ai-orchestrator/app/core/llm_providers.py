@@ -1,8 +1,7 @@
 """LLM providers for Gemini, Ollama, Claude, and OpenAI."""
 
-import time
 from abc import ABC, abstractmethod
-from typing import Any, AsyncIterator, Iterator
+from collections.abc import AsyncIterator
 
 from tenacity import retry, stop_after_attempt, wait_exponential
 
@@ -123,22 +122,27 @@ class OllamaProvider(LLMProvider):
         max_tokens: int = 1024,
     ) -> AsyncIterator[str]:
         """Stream response from prompt."""
+        import json
+
         import httpx
 
-        async with httpx.AsyncClient() as client:
-            async with client.stream(
-                "POST",
-                f"{self.url}/api/generate",
-                json={
-                    "model": self.model,
-                    "prompt": prompt,
-                    "stream": True,
-                    "options": {"temperature": temperature, "num_predict": max_tokens},
-                },
-                timeout=60.0,
-            ) as response:
-                async for line in response.aiter_lines():
-                    if line:
+        async with httpx.AsyncClient() as client, client.stream(
+            "POST",
+            f"{self.url}/api/generate",
+            json={
+                "model": self.model,
+                "prompt": prompt,
+                "stream": True,
+                "options": {"temperature": temperature, "num_predict": max_tokens},
+            },
+            timeout=60.0,
+        ) as response:
+            async for line in response.aiter_lines():
+                if line:
+                    try:
+                        data = json.loads(line)
+                        yield data.get("response", "")
+                    except Exception:
                         yield line
 
 

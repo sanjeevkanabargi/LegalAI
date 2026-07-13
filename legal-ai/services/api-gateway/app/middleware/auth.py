@@ -4,7 +4,7 @@ from typing import Any
 
 from fastapi import Request, Response, status
 from fastapi.responses import JSONResponse
-from jose import jwt, JWTError
+from jose import JWTError, jwt
 from starlette.middleware.base import BaseHTTPMiddleware
 
 from app.config import settings

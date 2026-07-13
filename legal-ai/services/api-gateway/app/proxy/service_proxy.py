@@ -1,17 +1,15 @@
 """Service proxy for request routing with circuit breaker and retry logic."""
 
-import json
 from typing import Any
 
 import httpx
 from fastapi import HTTPException, Request, Response, status
 from loguru import logger
-from pydantic import BaseModel
 from tenacity import (
     retry,
+    retry_if_exception_type,
     stop_after_attempt,
     wait_exponential,
-    retry_if_exception_type,
 )
 
 from app.config import settings

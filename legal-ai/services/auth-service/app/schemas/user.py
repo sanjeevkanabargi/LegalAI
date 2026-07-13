@@ -1,7 +1,6 @@
 """User schemas."""
 
 from datetime import datetime
-from typing import Optional
 
 from pydantic import BaseModel, EmailStr, Field
 
@@ -11,7 +10,7 @@ class UserResponse(BaseModel):
 
     id: str
     email: str
-    full_name: Optional[str] = None
+    full_name: str | None = None
     is_active: bool
     is_verified: bool
     created_at: datetime
@@ -32,6 +31,6 @@ class UserCreate(BaseModel):
 class UserUpdate(BaseModel):
     """User update schema."""
 
-    full_name: Optional[str] = Field(None, min_length=1, max_length=255)
-    is_active: Optional[bool] = None
-    is_verified: Optional[bool] = None
+    full_name: str | None = Field(None, min_length=1, max_length=255)
+    is_active: bool | None = None
+    is_verified: bool | None = None
